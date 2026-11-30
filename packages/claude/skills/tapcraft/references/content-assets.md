@@ -21,7 +21,7 @@ game/
 └── settings/cocos.config.json
 ```
 
-Run `npx com.amanotes.tapcraft-kit@1.2.0 create <slug>` for a new project or install the dependency and run `npx tapcraft init` for an existing one. Re-run `init` after a kit update so kit-owned runtime and templates match.
+Run `npx com.amanotes.tapcraft-kit@2.0.0 create <slug>` for a new project or `npm i -D com.amanotes.tapcraft-kit@2.0.0` and `npx tapcraft init` for an existing one (a kit 1 game: [migration.md](migration.md)). Re-run `init` after a kit update so kit-owned runtime and templates match.
 
 ## Decide local versus remote
 

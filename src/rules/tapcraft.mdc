@@ -7,4 +7,5 @@ If the user mentions TapCraft/tapcraft, the repository depends on
 `com.amanotes.tapcraft-kit`, or the task changes a game built for the TapCraft
 platform, load and follow the `tapcraft` skill before planning, reviewing, or
 editing. TapCraft asset, lifecycle, build, storage, and publishing contracts
-override generic Cocos defaults.
+override generic Cocos defaults. A game on kit 1.x migrates to kit 2.0.0 first
+(the skill's migration rule).

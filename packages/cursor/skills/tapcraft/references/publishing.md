@@ -17,7 +17,7 @@ Read resources:
 ## Model
 
 - **Game:** permanent slug matching `game.json.id`.
-- **Build:** immutable pack zip for one platform, with an increasing build number.
+- **Build:** immutable pack zip for one platform, with an increasing build number. `tapcraft.json` in the zip marks it protocol 2; catalog schema 6 lists only protocol 2 builds, so a kit 2 game reaches 2.0 apps only (migration: [migration.md](migration.md)).
 - **Game files:** `remote/`, `data/`, and `assets/` of the game, uploaded through the MCP.
 - **Version:** version string, iOS/Android build numbers, and store listing.
 
@@ -34,7 +34,7 @@ Read resources:
 6. When present, upload `files/data` with prefix `data/`, and `files/assets`
    with prefix `assets/`. `content.url('assets/...')` does not work until the
    matching assets upload exists.
-7. Run `npx tapcraft pack all`. It must confirm every remote file exists with
+7. Run `npx tapcraft pack all`. It writes `tapcraft.json` (`{ kit, protocol: 2 }`) into each zip and must confirm every remote file exists with
    the expected hash.
 8. Per platform, call `create_build` and execute its returned `upload.curl`
    with `build/tapcraft-<platform>.zip`.

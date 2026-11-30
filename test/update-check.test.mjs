@@ -35,8 +35,8 @@ async function fixture({ plugin = '1.0.0', kit, latestPlugin, latestKit }) {
     JSON.stringify({
       pluginVersion: plugin,
       minimumPluginVersion: '1.0.0',
-      minimumKitVersion: '1.1.0',
-      verifiedKitVersion: '1.1.0',
+      minimumKitVersion: '2.0.0',
+      verifiedKitVersion: '2.0.0',
       engineVersion: '4.0.0-beta.1',
       engineProfile: '8ec328',
       githubRepository: 'amanotes/tapcraft-agent-skills',
@@ -76,19 +76,19 @@ function run(f) {
   return JSON.parse(result.stdout);
 }
 
-test('rejects a kit below the supported baseline', async () => {
-  const f = await fixture({ kit: '1.0.0' });
+test('rejects a kit 1.x game (below the 2.0.0 baseline)', async () => {
+  const f = await fixture({ kit: '1.2.0' });
   try {
     const result = run(f);
     assert.equal(result.kit.status, 'unsupported');
-    assert.equal(result.kit.minimum, '1.1.0');
+    assert.equal(result.kit.minimum, '2.0.0');
   } finally {
     await rm(f.root, { recursive: true, force: true });
   }
 });
 
 test('accepts the verified baseline offline', async () => {
-  const f = await fixture({ kit: '1.1.0' });
+  const f = await fixture({ kit: '2.0.0' });
   try {
     const result = run(f);
     assert.equal(result.kit.status, 'supported');
@@ -100,9 +100,9 @@ test('accepts the verified baseline offline', async () => {
 
 test('reports newer stable plugin and kit versions from cache', async () => {
   const f = await fixture({
-    kit: '1.1.0',
+    kit: '2.0.0',
     latestPlugin: '1.1.0',
-    latestKit: '1.2.0',
+    latestKit: '2.1.0',
   });
   try {
     const result = run(f);

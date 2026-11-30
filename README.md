@@ -22,16 +22,19 @@ Then enable the `tapcraft` MCP, sign in, and ask the agent to run `whoami`.
 Just ask the agent about your TapCraft game. To start a project:
 
 ```bash
-npx com.amanotes.tapcraft-kit@1.2.0 create <slug>   # new game
-npm i -D com.amanotes.tapcraft-kit@1.2.0 && npx tapcraft init   # existing game
+npx com.amanotes.tapcraft-kit@2.0.0 create <slug>   # new game
+npm i -D com.amanotes.tapcraft-kit@2.0.0 && npx tapcraft init   # existing game
 ```
+
+A game on kit 1.x migrates to 2.0.0 first; the agent follows the skill's
+migration reference.
 
 Check for updates with `/tapcraft:check-updates`, then
 `claude plugin update tapcraft@amanotes` or reinstall from Cursor Settings.
 
 ## Compatibility
 
-Plugin 1.1.1 · `com.amanotes.tapcraft-kit` 1.2.0 · Cocos Creator 4.0.0-beta.1
+Plugin 1.1.1 · `com.amanotes.tapcraft-kit` 2.0.0 (protocol 2) · Cocos Creator 4.0.0-beta.1
 (engine profile `8ec328`)
 
 ## Development

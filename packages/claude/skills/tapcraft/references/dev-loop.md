@@ -30,7 +30,7 @@ Errors block release. Typical errors include:
 - pack over 15 MB, remote bundle over 20 MB, remote file over 2 MB, or total remote over 250 MB;
 - debug hosts, localhost/private IPs, or debug flag files in a release.
 
-Warnings require human review: pack over the 8 MB target, remote bundle over 5 MB, large/uncompressed images, large WAV files, metadata, and missing lifecycle calls.
+Warnings require human review: a game file importing the deprecated `./hub/platform` (migrate it), `game.json` `legacyKeys` set (ignored in kit 2), pack over the 8 MB target, remote bundle over 5 MB, large/uncompressed images, large WAV files, metadata, and missing lifecycle calls.
 
 ## Serve
 
@@ -38,7 +38,9 @@ Warnings require human review: pack over the 8 MB target, remote bundle over 5 M
 npx tapcraft serve
 ```
 
-The server exposes a dev URL and `dev.json` shaped like the CDN. In the internal TapCraft app, set Dev content server to the printed URL. Rebuild and restart the server after content changes.
+The server exposes a dev URL and `dev.json` shaped like the CDN. In the internal TapCraft app, set Dev content server to the printed URL. Rebuild and restart the server after content changes. `serve` also writes `tapcraft.json` (`{ kit, protocol: 2 }`) into the pack it serves.
+
+**https only.** The internal app accepts only an `https://` dev server, and `dev.json`'s `pack` and `cdn` must be https too (`fetchDevServer` / `parseDevJson` in the app's `PlayerAndSettings.swift` refuse anything else). `tapcraft serve` over plain LAN http is refused. Install `cloudflared` so `serve` opens an https quick tunnel (use `--no-tunnel` only behind your own https front), or put an https front in place yourself.
 
 ## Device checklist
 

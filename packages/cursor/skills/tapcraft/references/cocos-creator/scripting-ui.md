@@ -2,7 +2,7 @@
 
 Source: manual `scripting/*`, `concepts/*`, `ui-system/*`, `tween/*`, `audio-system/*`, `animation/*`, `particle-system/*`, `engine/event/*`. **[4.0 src]** = checked in the 4.0.0-beta.1 engine.
 
-> **TapCraft:** lifecycle, exit, pause and audio rules in [game-contract](../game-contract.md) win over this page (no `game.end`, pause every `AudioSource` on `platform.onPause`). Full manual: <https://docs.cocos.com/creator/4.0/manual/en/scripting/index.html>.
+> **TapCraft:** lifecycle, exit, pause and audio rules in [game-contract](../game-contract.md) win over this page (no `game.end`, pause every `AudioSource` on `Tapcraft.lifecycle.onPause`). Full manual: <https://docs.cocos.com/creator/4.0/manual/en/scripting/index.html>.
 
 ## Compiler and modules
 - TS compiled per file (`isolatedModules`), **`tsconfig.json` is ignored** and **type errors do not fail the build** → run `tsc --noEmit` yourself. No `const enum`, no `export =`/`import =`; re-export types with `export type {}`.

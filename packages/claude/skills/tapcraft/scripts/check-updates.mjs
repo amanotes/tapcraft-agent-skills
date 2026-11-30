@@ -219,6 +219,11 @@ if (!release) {
     if (result.kit.declared && !result.kit.installed) {
       console.log(`[tapcraft] kit declared as ${result.kit.declared}, but not installed`);
     }
+    if (result.kit.status === 'unsupported') {
+      console.log(
+        `[tapcraft] kit ${value(result.kit.installed)} is below ${result.kit.minimum}: migrate the game to ${result.kit.minimum} (references/migration.md)`,
+      );
+    }
     for (const warning of warnings) console.warn(`[tapcraft] ${warning}`);
   }
 }

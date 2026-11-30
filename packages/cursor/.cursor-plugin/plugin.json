@@ -13,7 +13,7 @@
     "tapcraft",
     "cocos-creator",
     "game-development",
-    "amagdk"
+    "tapcraft-sdk"
   ],
   "skills": "./skills/",
   "rules": "./rules/",
