@@ -2,10 +2,10 @@
 
 Source: manual `scripting/*`, `concepts/*`, `ui-system/*`, `tween/*`, `audio-system/*`, `animation/*`, `particle-system/*`, `engine/event/*`. **[4.0 src]** = checked in the 4.0.0-beta.1 engine.
 
-> **TapCraft:** lifecycle, exit, pause and audio rules in [game-contract](../game-contract.md) win over this page (no `game.end`, pause every `AudioSource` on `platform.onPause`). Full manual: <https://docs.cocos.com/creator/4.0/manual/en/scripting/index.html>.
+> **TapCraft:** lifecycle, exit, pause and audio rules in [game-contract](../game-contract.md) win over this page (no `game.end`, pause every `AudioSource` on `tc.lifecycle.onPause`, orientation only through `tc.screen`). Full manual: <https://docs.cocos.com/creator/4.0/manual/en/scripting/index.html>.
 
 ## Compiler and modules
-- TS compiled per file (`isolatedModules`), **`tsconfig.json` is ignored** and **type errors do not fail the build** → run `tsc --noEmit` yourself. No `const enum`, no `export =`/`import =`; re-export types with `export type {}`.
+- TS compiled per file (`isolatedModules`), **`tsconfig.json` is ignored** and **type errors do not fail the Cocos build** → `tapcraft build` runs `tsc -p tsconfig.json --noEmit` first; run it yourself while iterating. No `const enum`, no `export =`/`import =`; re-export types with `export type {}`.
 - ESM only: no `require`, no `module.exports`, no Node built-ins. Use `globalThis` (not `window`/`global`).
 - Import `.ts` **without** extension; `.js`/`.mjs` **with** extension and no directory imports. npm: bare specifiers via import map then Node resolution; conditions `import`/`default` (+ project "export conditions", default `browser`); the package.json `browser` field is not supported. CJS default-imports as `module.exports`.
 - `import { … } from 'cc'` (never global `cc`). Build-time flags from `'cc/env'`: `BUILD PREVIEW EDITOR DEBUG DEV NATIVE HTML5 MINIGAME WECHAT …` (constants → dead-code elimination).
@@ -32,7 +32,7 @@ Source: manual `scripting/*`, `concepts/*`, `ui-system/*`, `tween/*`, `audio-sys
 - Custom events: `new EventTarget()` with `on/once/off/emit` (`emit` max 5 args). Do not use Nodes as event buses.
 - Global input: `input.on(Input.EventType.TOUCH_START, (e: EventTouch) => …, this)`; `off` in `onDestroy`. `systemEvent` is deprecated.
 - Node touch events need `UITransform`; `e.getUILocation()` for UI space, `getLocation()` screen space. Topmost sibling swallows; `event.preventSwallow = true` to pass through; `BlockInputEvents` on popup backgrounds. Bubbling does not hit-test parents.
-- `macro.ENABLE_MULTI_TOUCH = false` for single touch. `screen.on('window-resize' | 'orientation-change', …)`.
+- `macro.ENABLE_MULTI_TOUCH = false` for single touch. `screen.on('window-resize' | 'orientation-change', …)` (TapCraft: `tc.screen.orientation` and `tc.system.safeArea` Signals).
 - 3D picking: `camera.screenPointToRay(x, y, ray)` + `PhysicsSystem.instance.raycastClosest(ray)`.
 
 ## 2D/UI rendering and batching
@@ -47,7 +47,7 @@ Source: manual `scripting/*`, `concepts/*`, `ui-system/*`, `tween/*`, `audio-sys
 - Label: overflow NONE/CLAMP/SHRINK/RESIZE_HEIGHT; `cacheMode` NONE (default), BITMAP (can join dynamic atlas), CHAR (shared 1024×1024 glyph atlas per font/size/color; **new glyphs silently disappear when full**; no SHRINK/bold/italic). Outline/shadow are Label props since 3.8.2.
 - Widget **[4.0 src]**: default align mode `ON_WINDOW_RESIZE`; `ONCE` aligns once; `ALWAYS` re-aligns each frame and overwrites manual/animated position & size. Edit `widget.top/left…` not the node, or call `widget.updateAlignment()`.
 - Layout changes apply next frame unless `layout.updateLayout()`. Never Widget + Layout on the same ScrollView content.
-- Multi-resolution: one design resolution + fit policy for all Canvases (Project Settings). `SafeArea` component on the top UI node for notches.
+- Multi-resolution: one design resolution + fit policy for all Canvases (Project Settings). `SafeArea` component on the top UI node for notches (TapCraft: the app's insets are `tc.system.safeArea`).
 - ScrollView/long lists: no built-in virtual list; pool item nodes yourself.
 - Camera clear flags: the bottom-most camera `SOLID_COLOR`/`SKYBOX`, overlay UI cameras `DEPTH_ONLY`, else flicker/ghosting.
 

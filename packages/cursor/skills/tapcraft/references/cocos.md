@@ -1,7 +1,7 @@
 # Cocos 4 rules that matter on TapCraft
 
 - Anything loaded by path must live in a bundle folder. Load a SpriteFrame as `path/spriteFrame` and omit extensions.
-- `loadRemote` is not the TapCraft content API. Use the kit's `content` for bundles, JSON, and supported URLs.
+- `assetManager.loadBundle` and `loadRemote` are not the TapCraft content API (`tapcraft check` warns). Use `tc.content` for bundles, JSON, and supported URLs.
 - Cocos caches bundles by name and does not load dependency bundles for you; the kit handles both.
 - Native remote bundle manifests use the versioned
   `cc.config.<ver>.json` name when `md5Cache` is enabled. Hashed names are
@@ -13,9 +13,9 @@
 - Native dynamic atlas behavior differs from Preview. Build real atlases.
 - Reading `renderer.material` can instantiate a material; prefer `sharedMaterial` when mutation is not required.
 - Keep scripts out of remote bundles. Remote prefabs may reference components whose scripts are local.
-- Cocos build success does not prove TypeScript correctness; run `tsc --noEmit`.
-- Avoid `const enum`, CommonJS `require`, `.ts` import extensions, and duplicate `@ccclass` names.
-- Do not configure native audio sessions or patch engine/native templates outside the kit.
+- The Cocos CLI type check checks nothing; `tapcraft build` runs `tsc -p tsconfig.json --noEmit` first. Run the same command while iterating in the editor.
+- Avoid `const enum`, CommonJS `require`, `.ts` import extensions, and duplicate `@ccclass` names. Import the kit as `'tapcraft'` only; its enums are const objects, so `switch` over them needs a `default`.
+- Do not configure native audio sessions, set the screen orientation, or patch engine/native templates outside the kit; rotate with `tc.screen.setOrientation`.
 
 ## Cocos Creator 4.0 reference
 

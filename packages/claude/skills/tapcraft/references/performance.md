@@ -18,7 +18,7 @@ Measure on an iPhone XR/11 or Galaxy A14/Redmi 12 class device through the inter
 - Keep boot under roughly 300 KB: camera, canvas, solid background, logo, progress.
 - Do no heavy work at module scope.
 - Draw first, hide the platform loader, then load local menu/core.
-- Start no remote request on the path to `gameReady`.
+- Start no remote request on the path to `tc.ready()`.
 - Defer physics, Spine, particles, pools, audio, and large JSON until needed.
 
 ## Pack and GPU memory
@@ -44,6 +44,6 @@ Measure on an iPhone XR/11 or Galaxy A14/Redmi 12 class device through the inter
 
 - Destroy nodes and clear game references before releasing their bundle.
 - Release idle music, level, world, and shop bundles.
-- Register pool cleanup before the kit trims bundles on low memory.
+- Free pools in `tc.lifecycle.onMemoryWarning`; the kit trims idle bundles after the callbacks.
 - Avoid global maps that retain assets or prefabs indefinitely.
 - Measure after warm-up across repeated level transitions, not only once after launch.
