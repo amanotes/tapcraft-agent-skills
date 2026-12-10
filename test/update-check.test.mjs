@@ -10,7 +10,13 @@ const script = new URL(
   import.meta.url,
 );
 
-async function fixture({ plugin = '1.0.0', kit, latestPlugin, latestKit }) {
+async function fixture({
+  plugin = '1.0.0',
+  kit,
+  latestPlugin,
+  latestKit,
+  alias = false,
+}) {
   const root = await mkdtemp(join(tmpdir(), 'tapcraft-updates-'));
   const project = join(root, 'game');
   const releasePath = join(root, 'release-info.json');
@@ -18,16 +24,16 @@ async function fixture({ plugin = '1.0.0', kit, latestPlugin, latestKit }) {
   await mkdir(project, { recursive: true });
   await writeFile(
     join(project, 'package.json'),
-    JSON.stringify({
-      devDependencies: { 'com.amanotes.tapcraft-kit': `^${kit}` },
-    }),
+    JSON.stringify(
+      alias
+        ? { dependencies: { tapcraft: `npm:com.amanotes.tapcraft-kit@^${kit}` } }
+        : { devDependencies: { 'com.amanotes.tapcraft-kit': `^${kit}` } },
+    ),
   );
-  await mkdir(
-    join(project, 'node_modules', 'com.amanotes.tapcraft-kit'),
-    { recursive: true },
-  );
+  const folder = alias ? 'tapcraft' : 'com.amanotes.tapcraft-kit';
+  await mkdir(join(project, 'node_modules', folder), { recursive: true });
   await writeFile(
-    join(project, 'node_modules', 'com.amanotes.tapcraft-kit', 'package.json'),
+    join(project, 'node_modules', folder, 'package.json'),
     JSON.stringify({ name: 'com.amanotes.tapcraft-kit', version: kit }),
   );
   await writeFile(
@@ -109,6 +115,18 @@ test('reports newer stable plugin and kit versions from cache', async () => {
     assert.equal(result.source, 'cache');
     assert.equal(result.plugin.status, 'behind');
     assert.equal(result.kit.status, 'behind');
+  } finally {
+    await rm(f.root, { recursive: true, force: true });
+  }
+});
+
+test('finds a kit installed under the tapcraft alias', async () => {
+  const f = await fixture({ kit: '1.1.0', alias: true });
+  try {
+    const result = run(f);
+    assert.equal(result.kit.installed, '1.1.0');
+    assert.equal(result.kit.declared, 'npm:com.amanotes.tapcraft-kit@^1.1.0');
+    assert.equal(result.kit.status, 'supported');
   } finally {
     await rm(f.root, { recursive: true, force: true });
   }

@@ -83,18 +83,32 @@ async function loadReleaseInfo() {
   return path ? readJson(path) : null;
 }
 
+const KIT = 'com.amanotes.tapcraft-kit';
+// Kit 2.1+ games install the kit under this alias: "tapcraft": "npm:com.amanotes.tapcraft-kit@^2.1.0".
+const KIT_ALIAS = 'tapcraft';
+
 async function loadProjectKit() {
   const start = process.env.TAPCRAFT_PROJECT_ROOT ?? process.cwd();
-  const installedPath = await findUp(
-    start,
-    join('node_modules', 'com.amanotes.tapcraft-kit', 'package.json'),
-  );
-  const installed = installedPath ? await readJson(installedPath) : null;
+  let installed = null;
+  for (const folder of [KIT_ALIAS, KIT]) {
+    const path = await findUp(start, join('node_modules', folder, 'package.json'));
+    const manifest = path ? await readJson(path) : null;
+    if (manifest?.name === KIT) {
+      installed = manifest;
+      break;
+    }
+  }
   const projectPath = await findUp(start, 'package.json');
   const project = projectPath ? await readJson(projectPath) : null;
+  const aliasSpec = (deps) => {
+    const spec = deps?.[KIT_ALIAS];
+    return typeof spec === 'string' && spec.startsWith(`npm:${KIT}@`) ? spec : null;
+  };
   const declared =
-    project?.devDependencies?.['com.amanotes.tapcraft-kit'] ??
-    project?.dependencies?.['com.amanotes.tapcraft-kit'] ??
+    aliasSpec(project?.dependencies) ??
+    aliasSpec(project?.devDependencies) ??
+    project?.devDependencies?.[KIT] ??
+    project?.dependencies?.[KIT] ??
     null;
   return {
     installed: installed?.version ?? null,
