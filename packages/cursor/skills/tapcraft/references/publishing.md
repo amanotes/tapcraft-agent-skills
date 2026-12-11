@@ -24,7 +24,9 @@ Read resources:
 ## Release order
 
 1. For a first release, confirm the permanent `game.json.id`, then use the
-   `first_release` prompt and `create_game`.
+   `first_release` prompt and `create_game`. A game with more than one
+   `orientations` entry must be served only to app 0.0.3 or newer: confirm that
+   with the platform owners first.
 2. Run `npx tapcraft build all`.
 3. Run `npx tapcraft check`; fix errors and review warnings.
 4. Test both platforms through `npx tapcraft serve`.
@@ -32,7 +34,7 @@ Read resources:
    `uploadFolder` command with `LOCAL_FOLDER=build/ios-hub/data/remote`, then
    again with `LOCAL_FOLDER=build/android-hub/data/remote`.
 6. When present, upload `files/data` with prefix `data/`, and `files/assets`
-   with prefix `assets/`. `content.url('assets/...')` does not work until the
+   with prefix `assets/`. `tc.content.url('assets/...')` does not work until the
    matching assets upload exists.
 7. Run `npx tapcraft pack all`. It must confirm every remote file exists with
    the expected hash.

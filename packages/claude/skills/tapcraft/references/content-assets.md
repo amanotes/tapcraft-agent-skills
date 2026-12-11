@@ -7,9 +7,11 @@ TapCraft asset policy is stricter than normal Cocos development. The installed p
 ```text
 game/
 ├── game.json
+├── package.json               "tapcraft": "npm:com.amanotes.tapcraft-kit@^2.1.0"
+├── tsconfig.json              `tapcraft build` type-checks with it
 ├── assets/
 │   ├── boot/                  start scene and tiny loading UI
-│   ├── scripts/               all scripts; scripts/hub is kit-owned
+│   ├── scripts/               all game scripts (no kit runtime copy)
 │   ├── core/                  local bundle, hub-local preset
 │   └── content/
 │       ├── shared/            shared remote assets
@@ -21,7 +23,7 @@ game/
 └── settings/cocos.config.json
 ```
 
-Run `npx com.amanotes.tapcraft-kit@1.2.0 create <slug>` for a new project or install the dependency and run `npx tapcraft init` for an existing one. Re-run `init` after a kit update so kit-owned runtime and templates match.
+Run `npx com.amanotes.tapcraft-kit@2.1.0 create <slug>` for a new project. For an existing one run `npx com.amanotes.tapcraft-kit@2.1.0 init`, then `npm install`: `init` adds the `tapcraft` alias to `dependencies` and copies the application template and presets. Re-run `init` after a kit update so kit-owned templates match. The kit runtime lives in `node_modules`; a game still holding `assets/scripts/hub/` is on kit 2.0 or older ([migration.md](migration.md)).
 
 ## Decide local versus remote
 
@@ -36,24 +38,32 @@ Do not place prefabs, textures, audio, Spine, scenes, or scripts in `files/data`
 ## Loader
 
 ```ts
-const loaded = await content.load('song-a', { priority: 'critical' });
-if (!loaded.ok) return showRetry(loaded.reason);
+import { AudioClip } from 'cc';
+import { tc, Priority } from 'tapcraft';
 
-const clip = await content.asset(loaded.bundle, 'song', AudioClip);
-if (!clip.ok) return showRetry(clip.reason);
+const loaded = await tc.content.load('song-a', {
+  priority: Priority.Critical,                     // default High
+  onProgress: (p) => (bar.progress = p),           // 0..1
+});
+if (!loaded.ok) return showRetry(loaded.error.code); // NETWORK, TIMEOUT, UNKNOWN_BUNDLE, DEPENDENCY, …
 
-content.prefetch('song-b');
-content.pin('song-a');
-content.release('song-a');
-const songs = await content.json<Song[]>('data/songs.json');
-const bannerUrl = content.url('assets/banner.json');
+const clip = await tc.content.asset(loaded.value, 'song', AudioClip);
+if (!clip.ok) return showRetry(clip.error.code);    // NOT_FOUND, …
+
+tc.content.prefetch('song-b');                     // Promise<Result>: disk only, Wi-Fi unless { anyNetwork: true }
+tc.content.pin('song-a');
+tc.content.release('song-a');
+const songs = await tc.content.json<Song[]>('data/songs.json');
+if (songs.ok && songs.value.stale) showOfflineBadge(); // network failed: last good copy in songs.value.data
+const bannerUrl = tc.content.url('assets/banner.json');
 ```
 
-- Handle result values; do not assume network success.
-- `content.load` resolves dependency bundles first.
-- Prefetch downloads but does not decode; instantiate/decode at a natural break.
-- Destroy nodes and game references before `content.release`.
-- Register game-owned pool cleanup with `content.onLowMemory`.
+- Handle every `Result`; do not assume network success. Errors are `ErrorCode` values: `UNKNOWN_BUNDLE`, `NETWORK`, `TIMEOUT`, `DEPENDENCY` (the failing dependency is named in `message`), `NOT_FOUND`, `PARSE`.
+- `tc.content.load` resolves dependency bundles first, retries after 0.5/1.5/4 s, and fails with `TIMEOUT` after a 15 s stall.
+- Each `ok` load takes one reference; `tc.content.asset('song-a', …)` with a bundle name loads the bundle first and takes one too. Pair every reference with one `tc.content.release`.
+- Prefetch downloads but does not decode; instantiate/decode at a natural break. It returns `UNAVAILABLE` off Wi-Fi unless `anyNetwork`.
+- Destroy nodes and game references before `tc.content.release`.
+- Free game-owned pools in `tc.lifecycle.onMemoryWarning`; the kit trims idle bundles itself afterwards.
 - Never clear the engine download cache manually.
 
 ## Remote cache: designing songs and levels
@@ -63,19 +73,19 @@ Cocos keeps every remote file it downloads on disk, and TapCraft relies on that 
 **How the native cache works [4.0 src]**
 
 - Each downloaded file is stored under `<writablePath>/gamecaches/<bundle>/…` (the app gives every game its own writable folder; the cache survives app restarts and pack updates) and indexed in `gamecaches/cacheList.json` (written about 2 s after the last download; the kit writes it before the game unloads).
-- Lookup order on every load: in the pack → in the disk cache → download into the cache. Once a song or level bundle is in the cache, `content.load` works in airplane mode, also after the app restarts.
+- Lookup order on every load: in the pack → in the disk cache → download into the cache. Once a song or level bundle is in the cache, `tc.content.load` works in airplane mode, also after the app restarts.
 - The cache is **keyed by URL and never revalidated**, always on, with no size limit. `md5Cache` makes every changed file a new URL, so a new build fetches only what changed; old files stay on disk until the cache is cleared.
-- `content.release` frees **memory** (assets and the loaded bundle), not disk. A released bundle loads again from disk without network.
-- `content.prefetch` downloads into the disk cache without decoding (Wi-Fi only unless `{ anyNetwork: true }`). The next `content.load` reads from disk.
+- `tc.content.release` frees **memory** (assets and the loaded bundle), not disk. A released bundle loads again from disk without network.
+- `tc.content.prefetch` downloads into the disk cache without decoding (Wi-Fi only unless `{ anyNetwork: true }`). The next `tc.content.load` reads from disk.
 
 **Song design (one song = one remote bundle)**
 
-- Bundle per song: `song-<id>` holding the audio clip, chart/beatmap asset and song-specific art. The song list itself is JSON in `files/data/` (`content.json('data/songs.json')`), so a new song needs no new pack.
+- Bundle per song: `song-<id>` holding the audio clip, chart/beatmap asset and song-specific art. The song list itself is JSON in `files/data/` (`tc.content.json('data/songs.json')`), so a new song needs no new pack.
 - First songs (the tutorial song and anything playable offline on day one) stay local.
-- When the player opens a song detail or the list scrolls near it, `content.prefetch('song-<id>')`; `content.load` at play time then reads from disk.
+- When the player opens a song detail or the list scrolls near it, `tc.content.prefetch('song-<id>')`; `tc.content.load` at play time then reads from disk.
 - Show "downloaded" state honestly: a song played or prefetched once is cached, but the cache can be cleared by the OS or the app, so always handle `load` failure with retry, never assume it is still there.
 - Shared song UI, hit sounds and note skins go in a higher-priority shared bundle (or local), not copied into every song bundle.
-- After a song ends, release it (`content.release`) unless the player is likely to replay; `pin` only the song currently playing.
+- After a song ends, release it (`tc.content.release`) unless the player is likely to replay; `pin` only the song currently playing.
 
 **Level design (level packs, not one bundle per level)**
 
@@ -87,8 +97,8 @@ Cocos keeps every remote file it downloads on disk, and TapCraft relies on that 
 **What not to do**
 
 - Do not call `assetManager.cacheManager.clearCache()` / `clearLRU()` or delete `gamecaches`: it throws away every downloaded song and level, breaks offline play and costs the player data. Cache housekeeping belongs to the app.
-- Do not use `loadRemote` with your own URLs to "cache" art or audio; it bypasses bundles, md5 versioning and the kit's retries.
-- Do not cache downloaded bytes yourself in `saves` or `localStorage`.
+- Do not use `assetManager.loadRemote` with your own URLs to "cache" art or audio; it bypasses bundles, md5 versioning and the kit's retries.
+- Do not cache downloaded bytes yourself in `tc.storage` or `localStorage`.
 
 Details: [cocos-creator/asset-bundles.md](cocos-creator/asset-bundles.md) §6 (caching) and §7 (releasing memory); Cocos manual <https://docs.cocos.com/creator/4.0/manual/en/asset/cache-manager.html>, <https://docs.cocos.com/creator/4.0/manual/en/asset/preload-load.html>, <https://docs.cocos.com/creator/4.0/manual/en/asset/release-manager.html>.
 

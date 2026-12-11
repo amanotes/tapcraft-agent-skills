@@ -40,7 +40,7 @@ build/web-mobile/             index.html, application.<md5>.js, cocos-js/, asset
 
 ## JS ↔ native
 
-**Forbidden in TapCraft games**: use the kit's `platform`. Kept for reading other projects.
+**Forbidden in TapCraft games**: use `tc` from `'tapcraft'`. Kept for reading other projects.
 - All JS runs on the game (GL) thread. Native → JS must hop: Android `CocosHelper.runOnGameThread`, C++/ObjC `CC_CURRENT_ENGINE()->getScheduler()->performFunctionInCocosThread(...)`. JS → Android UI: `runOnUiThread`.
 - `native.bridge.sendToNative(cmd, payload)` / `native.bridge.onNative = (cmd, payload) => …` (strings only, one-way, single `onNative` slot) or `native.jsbBridgeWrapper.addNativeEventListener/dispatchEventToNative` (event names). Java `JsbBridge.setCallback/sendToScript`, ObjC `[JsbBridge sharedInstance]`.
 - Reflection: `native.reflection.callStaticMethod('com/x/Cls', 'fn', '(ILjava/lang/String;)Z', …)` (static, int/float/bool/String only, slow on Android; ObjC selector needs every colon; App Review risk). For frequent calls write a SWIG binding (`native/tools/swig-config/genbindings.js`).

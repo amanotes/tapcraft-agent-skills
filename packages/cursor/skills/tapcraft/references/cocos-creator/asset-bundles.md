@@ -2,7 +2,7 @@
 
 Source: manual `asset/bundle`, `asset-manager`, `dynamic-load-resources`, `preload-load`, `release-manager`, `cache-manager`, `downloader-parser`, `options`, `pipeline-task`, `editor/publish/build-guide`, `build-options`, `advanced-topics/hot-update*`. Lines marked **[4.0 src]** were checked against the 4.0.0-beta.1 engine/builder source and real build output; they override the manual, which is largely 3.8 text.
 
-> **TapCraft:** this is the engine reference behind the kit's `content` loader. Game code still loads bundles, assets and JSON through `content` (see [content-assets](../content-assets.md)); never call `assetManager.loadBundle`, `loadRemote`, `cacheManager.clearCache()` or `native.AssetsManager` in a TapCraft game. Use this page to understand bundle layout, priorities, the disk cache and releasing. Full manual: <https://docs.cocos.com/creator/4.0/manual/en/asset/bundle.html>, <https://docs.cocos.com/creator/4.0/manual/en/asset/cache-manager.html>, <https://docs.cocos.com/creator/4.0/manual/en/asset/release-manager.html>.
+> **TapCraft:** this is the engine reference behind the kit's `tc.content` loader. Game code still loads bundles, assets and JSON through `tc.content` (see [content-assets](../content-assets.md)); never call `assetManager.loadBundle`, `loadRemote`, `cacheManager.clearCache()` or `native.AssetsManager` in a TapCraft game. Use this page to understand bundle layout, priorities, the disk cache and releasing. Full manual: <https://docs.cocos.com/creator/4.0/manual/en/asset/bundle.html>, <https://docs.cocos.com/creator/4.0/manual/en/asset/cache-manager.html>, <https://docs.cocos.com/creator/4.0/manual/en/asset/release-manager.html>.
 
 ## 1. Mental model
 

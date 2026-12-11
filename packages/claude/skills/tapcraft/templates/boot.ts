@@ -1,53 +1,54 @@
 import { _decorator, AudioSource, Component, director } from 'cc';
-import { content } from '../scripts/hub/content';
-import { platform } from '../scripts/hub/platform';
-import { saves } from '../scripts/hub/saves';
+import { tc, Priority } from 'tapcraft';
 
 const { ccclass } = _decorator;
-const SAVE_SCHEMA = 1;
+
+// Game-lifetime pause handling: registered once, never removed, and it does not use the Boot
+// node (Boot is destroyed when the menu scene runs).
+const pausedAudio = new Set<AudioSource>();
+let lifecycleWired = false;
+
+function wireLifecycle(): void {
+  if (lifecycleWired) return;
+  lifecycleWired = true;
+  tc.lifecycle.onPause(() => {
+    pausedAudio.clear();
+    const scene = director.getScene();
+    for (const source of scene ? scene.getComponentsInChildren(AudioSource) : []) {
+      if (!source.playing) continue;
+      source.pause();
+      pausedAudio.add(source);
+    }
+    director.pause();
+  });
+  tc.lifecycle.onResume(() => {
+    director.resume();
+    pausedAudio.forEach((source) => { if (source.isValid) source.play(); });
+    pausedAudio.clear();
+  });
+}
 
 @ccclass('Boot')
 export class Boot extends Component {
-  private readonly pausedAudio = new Set<AudioSource>();
-
   async start(): Promise<void> {
-    await platform.init();
-    platform.firstFrameReady();
-    this.scheduleOnce(() => platform.hidePlatformLoadingScreen(), 0);
+    // No init and no firstFrameReady: the kit does both once this scene has drawn.
+    wireLifecycle();
+    // Optional: hide the app's loading screen once this scene's own loading UI shows.
+    this.scheduleOnce(() => tc.lifecycle.hidePlatformLoading(), 0);
 
-    if (saves.schema < SAVE_SCHEMA) {
-      // Migrate older saves before advancing the schema.
-      saves.setSchema(SAVE_SCHEMA);
-    }
-
-    platform.onPause(() => {
-      this.pausedAudio.clear();
-      for (const source of this.node.scene?.getComponentsInChildren(AudioSource) ?? []) {
-        if (!source.playing) continue;
-        source.pause();
-        this.pausedAudio.add(source);
-      }
-      director.pause();
-    });
-    platform.onResume(() => {
-      director.resume();
-      for (const source of this.pausedAudio) source.play();
-      this.pausedAudio.clear();
-    });
-
-    const core = await content.load('core', { priority: 'critical' });
+    const core = await tc.content.load('core', { priority: Priority.Critical });
     if (!core.ok) {
-      console.error('[boot] local core bundle failed', core.reason);
+      console.error('[boot] local core bundle failed', core.error.code, core.error.message);
       return;
     }
 
-    core.bundle.loadScene('menu', (error, scene) => {
+    core.value.loadScene('menu', (error, scene) => {
       if (error || !scene) {
         console.error('[boot] menu scene failed', error);
         return;
       }
       director.runScene(scene);
-      platform.gameReady();
+      tc.ready(); // once, when the menu accepts input
     });
   }
 }
