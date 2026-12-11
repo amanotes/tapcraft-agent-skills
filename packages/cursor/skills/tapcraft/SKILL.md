@@ -5,81 +5,52 @@ description: Develop, port, debug, optimize, test, and publish Cocos Creator gam
 
 # TapCraft
 
-TapCraft runs many games inside one shared Cocos engine. A normal Cocos solution can break the hub or the next game. **The TapCraft contract overrides generic Cocos defaults** for assets, content loading, lifecycle, exit, storage, platform services, orientation, engine modules, build settings, performance, and publishing.
+TapCraft runs many games inside one shared Cocos engine, so a normal Cocos solution can break the hub or the next game. **The TapCraft contract overrides generic Cocos defaults.**
 
-## Start every TapCraft task
+## Start every task
 
-1. Run the bundled read-only version check:
+1. Run `node <skill-directory>/scripts/check-updates.mjs` (read-only; work offline if it cannot reach GitHub or npm).
+2. Read `package.json`, `game.json` and the current build first. A game importing `./hub/…`, `Tapcraft` or `platform` is on kit 2.0 or 1.x: read [references/migration.md](references/migration.md) before changing code.
+3. Baseline: `com.amanotes.tapcraft-kit` **2.1.0** or newer 2.x, as `"tapcraft": "npm:com.amanotes.tapcraft-kit@^2.1.0"` in `dependencies`; Cocos Creator **4.0.0-beta.1**, engine profile **8ec328**; protocol 2; runtime orientation changes need TapCraft app 0.0.3+. Ask before changing an existing dependency.
+4. Read only the references the task needs.
 
-   ```bash
-   node <skill-directory>/scripts/check-updates.mjs
-   ```
+## Rules
 
-   It must not update the plugin, install packages, or edit the game. Work offline when the check cannot reach GitHub or npm.
-2. Inspect `package.json`, `game.json`, and the current build before proposing changes. A game that imports `./hub/…`, `Tapcraft`, or `platform` is on kit 2.0 or 1.x: read [references/migration.md](references/migration.md) before changing code.
-3. Baseline contract: `com.amanotes.tapcraft-kit` **2.1.0**, also the minimum, installed under the alias `"tapcraft": "npm:com.amanotes.tapcraft-kit@^2.1.0"` in the game's `dependencies`; Cocos Creator **4.0.0-beta.1**, engine profile **8ec328**; protocol 2. Changing orientation at runtime needs TapCraft app 0.0.3 or newer. Prefer a newer stable 2.x kit only after reading its changelog and confirming compatibility with the installed TapCraft app. Ask before changing an existing dependency.
-4. Read only the references required by the task.
+**Content** ([content-assets.md](references/content-assets.md))
+- Load only through `tc.content`; never `assetManager.loadBundle`/`loadRemote`, never a custom loader.
+- Every asset is in a bundle. Boot, menu, first gameplay and anything needed offline stay local; later content goes in remote bundles, which hold assets, never scripts.
+- JSON in `files/data/` via `tc.content.json`; raw files in `files/assets/` via `tc.content.url`. No hard-coded CDN, version or path.
+- Release with `tc.content.release`; clear pools in `tc.lifecycle.onMemoryWarning`.
 
-## Non-negotiable overrides
+**Runtime** ([game-contract.md](references/game-contract.md), [platform.md](references/platform.md))
+- Import only `import { tc, … } from 'tapcraft'` (and `'tapcraft/testing'` in tests). No deep imports, native bridges, ad/payment SDKs or Cocos quit APIs.
+- No init: the kit reports the first frame. Boot: small local loading scene → optional `tc.lifecycle.hidePlatformLoading()` → load menu → `tc.ready()` **once**, when the menu takes input.
+- Calls return `Result` and never reject: check `r.ok`, then `r.value` or `r.error.code`. Compare enums via their const objects (`RewardedStatus.Granted`); every `switch` over a kit enum has a `default`.
+- Exit with `tc.lifecycle.exit()`; never `game.end`, `director.end`, `game.restart`, `sys.close`.
+- Store with `tc.storage` (written to disk by the kit, no flush); never `localStorage.clear()`.
+- Pause gameplay and audio on every `tc.lifecycle.onPause`; unsubscribe (`onPause`, `onResume`, `Signal.watch`) in `onDestroy`. Pair every `gameplayStart()` with `gameplayStop()`.
+- Orientation from `game.json` (`orientation`, `orientations`); rotate only with `tc.screen.setOrientation`; lay out from `tc.screen.orientation` and `tc.system.safeArea`.
 
-### Assets and content
+**Build and verify** ([dev-loop.md](references/dev-loop.md), [performance.md](references/performance.md))
+- `npx tapcraft build ios|android|all` (runs `tsc` first), then `npx tapcraft check`: fix every error, review every warning.
+- Test with `createTestHost` (`tapcraft/testing`), `npx tapcraft serve` → `/simulator`, then the internal app: airplane mode, background/resume, ads, rotation, exit/relaunch, remote failure, frame time, memory.
+- Budgets: pack 8 MB (hard 15 MB), first frame 1.5 s, playable 3 s offline, p95 frame 17 ms, peak memory 300 MB on low-tier devices.
 
-- Game code loads through `tc.content`; never call `assetManager.loadBundle` or `assetManager.loadRemote` directly (`tapcraft check` warns), and do not invent another loader.
-- Every Cocos asset belongs to a bundle. Keep boot, menu, first gameplay, shared UI/SFX, and everything needed in the first 30 seconds or offline in local bundles. Put later content in remote bundles.
-- Remote bundles contain assets, never scripts. Load them by stable bundle name; the kit resolves dependencies, retries, references, cache, and release.
-- Runtime JSON belongs under project `files/data/` and is read with `tc.content.json`. Raw files belong under `files/assets/` and use `tc.content.url`. Do not hard-code a CDN, content version, or storage path.
-- Release dynamically loaded content with `tc.content.release`; clear game-owned pools in `tc.lifecycle.onMemoryWarning`.
+**Publish** ([publishing.md](references/publishing.md))
+- Only the TapCraft MCP writes platform storage. Build → check → upload `remote/`, `data/`, `assets/` → `tapcraft pack all` → builds → version → show state → ask before publishing.
+- Always ask before `publish_version`, `unpublish`, `delete_files`, `delete_version`, `move_game`, or membership/role changes. MCP prompts and resources win over this plugin's prose.
 
-Read [references/content-assets.md](references/content-assets.md).
+## Other references
 
-### Runtime and platform
-
-- Import only `import { tc, … } from 'tapcraft'` (plus `'tapcraft/testing'` in tests). No deep imports into the package, no copied runtime. Game code never calls native bridges, ad SDKs, payment SDKs, or the Cocos quit lifecycle directly.
-- There is no init: `tc` works right after import, and the kit reports the first frame itself. Boot order: draw the small local loading scene → optional `tc.lifecycle.hidePlatformLoading()` once your own loading UI shows → load local core/menu → `tc.ready()` **once**, when the menu accepts input.
-- Async calls return `Result` and never reject: check `r.ok`, then `r.value`, else `r.error.code` (`ErrorCode`). Compare enums through their const objects (`RewardedStatus.Granted`, `Orientation.Landscape`) and give every `switch` over a kit enum a `default` branch: members can be added in any 2.x.
-- Exit with `tc.lifecycle.exit()`. Never call `game.end`, `director.end`, `game.restart`, `sys.close`, or native reflection/bridge APIs.
-- Store with `tc.storage`; the kit writes it to disk by itself (there is no flush). Never call `localStorage.clear()`. Pause gameplay and all audio for every `tc.lifecycle.onPause` reason; a component that subscribes (`onPause`, `onResume`, `Signal.watch`) calls the returned unsubscribe function in `onDestroy`.
-- Wrap actual runs in `tc.lifecycle.gameplayStart()` / `gameplayStop()` and close every pair.
-- Orientation comes from `game.json` (`orientation`, optional `orientations`); rotate only with `tc.screen.setOrientation` and lay out from `tc.screen.orientation` / `tc.system.safeArea`.
-
-Read [references/game-contract.md](references/game-contract.md) and [references/platform.md](references/platform.md).
-
-### Build and verification
-
-- Use `npx tapcraft build ios|android|all`; do not use a hand-written Cocos build configuration for a release. It type-checks the game with `tsc` first.
-- Run `npx tapcraft check` and resolve every error. Review every warning rather than suppressing it.
-- Test logic with `createTestHost` from `tapcraft/testing`, the flow in `npx tapcraft serve` → `/simulator`, then on the internal app, including airplane mode, background/resume, ads, rotation, exit/relaunch, remote failure, frame time, and memory return.
-- Pack target is 8 MB, hard limit 15 MB. First frame target is 1.5 s, playable target 3 s offline, gameplay p95 17 ms, and peak memory target 300 MB on low-tier devices.
-
-Read [references/dev-loop.md](references/dev-loop.md) and [references/performance.md](references/performance.md).
-
-### Publishing
-
-- Only the TapCraft MCP writes platform storage. Do not upload with Firebase, GCS, or custom scripts.
-- Build → check → upload `remote/`, `data/`, and any `assets/` used by `tc.content.url` with MCP → `tapcraft pack all` → create builds → create/update version → show final state → ask before publish.
-- Always ask before `publish_version`, `unpublish`, `delete_files`, `delete_version`, `move_game`, or changing membership/roles.
-- The MCP prompts and resources are authoritative when they differ from prose bundled in this plugin.
-
-Read [references/publishing.md](references/publishing.md).
-
-## Task routing
-
-| Task | Read |
+| Topic | Read |
 |---|---|
-| Rules, forbidden APIs, lifecycle, storage, orientation, `game.json` | [references/game-contract.md](references/game-contract.md) |
-| Local/remote split, loaders, remote cache for songs and levels, release | [references/content-assets.md](references/content-assets.md) |
-| `tc` services, `Result` and enums, ads, screen, capabilities | [references/platform.md](references/platform.md) |
-| Build, check, serve, simulator, tests, device checklist | [references/dev-loop.md](references/dev-loop.md) |
-| Startup, pack size, frame time, memory | [references/performance.md](references/performance.md) |
-| MCP uploads, builds, versions, store page | [references/publishing.md](references/publishing.md) |
-| Game on kit 2.0 (`./hub/…`, `Tapcraft`) or kit 1.x (`platform`) | [references/migration.md](references/migration.md) |
-| Cocos 4 pitfalls specific to TapCraft | [references/cocos.md](references/cocos.md) |
-| Cocos bundles, assetManager, disk cache, releasing memory | [references/cocos-creator/asset-bundles.md](references/cocos-creator/asset-bundles.md) |
-| Cocos components, events, UI and batching, Widget, Label, tween, audio, animation, Spine | [references/cocos-creator/scripting-ui.md](references/cocos-creator/scripting-ui.md) |
-| Cocos build output, `settings.json`, engine modules, debugging and profiling | [references/cocos-creator/build-native.md](references/cocos-creator/build-native.md) |
-| Cocos textures, atlases, compression, fonts, materials, shaders, physics | [references/cocos-creator/rendering-assets.md](references/cocos-creator/rendering-assets.md) |
+| Cocos 4 pitfalls on TapCraft | [references/cocos.md](references/cocos.md) |
+| Bundles, assetManager, cache, memory | [references/cocos-creator/asset-bundles.md](references/cocos-creator/asset-bundles.md) |
+| Components, UI, batching, tween, audio, Spine | [references/cocos-creator/scripting-ui.md](references/cocos-creator/scripting-ui.md) |
+| Build output, engine modules, profiling | [references/cocos-creator/build-native.md](references/cocos-creator/build-native.md) |
+| Textures, fonts, materials, shaders, physics | [references/cocos-creator/rendering-assets.md](references/cocos-creator/rendering-assets.md) |
 | Boot component example | [templates/boot.ts](templates/boot.ts) |
 
-## Completion standard
+## Done means
 
-A change is not done because it works in Preview. It is done when the native TapCraft build passes `tapcraft build` (type check included) and `tapcraft check`, remains playable offline from the pack, handles remote failure, obeys lifecycle/storage/exit/orientation rules, stays within budgets, and has no undocumented platform dependency.
+`tapcraft build` and `tapcraft check` pass on the native build; it plays offline from the pack, survives remote failure, follows the lifecycle, storage, exit and orientation rules, stays within budget, and has no undocumented platform dependency.

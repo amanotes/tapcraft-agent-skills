@@ -1,6 +1,6 @@
 {
-  "pluginVersion": "1.1.1",
-  "minimumPluginVersion": "1.0.0",
+  "pluginVersion": "2.0.0",
+  "minimumPluginVersion": "2.0.0",
   "minimumKitVersion": "2.1.0",
   "verifiedKitVersion": "2.1.0",
   "engineVersion": "4.0.0-beta.1",

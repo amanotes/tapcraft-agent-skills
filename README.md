@@ -22,8 +22,8 @@ Then enable the `tapcraft` MCP, sign in, and ask the agent to run `whoami`.
 Just ask the agent about your TapCraft game. To start a project:
 
 ```bash
-npx com.amanotes.tapcraft-kit@2.1.0 create <slug>          # new game
-npx com.amanotes.tapcraft-kit@2.1.0 init && npm install    # existing game
+npx com.amanotes.tapcraft-kit@2 create <slug>          # new game
+npx com.amanotes.tapcraft-kit@2 init && npm install    # existing game
 ```
 
 Check for updates with `/tapcraft:check-updates`, then
@@ -31,7 +31,7 @@ Check for updates with `/tapcraft:check-updates`, then
 
 ## Compatibility
 
-Plugin 1.1.1 · `com.amanotes.tapcraft-kit` 2.1.0 (dependency alias `tapcraft`) · Cocos Creator 4.0.0-beta.1
+Plugin 2.0.0 · `com.amanotes.tapcraft-kit` 2.1.0 (dependency alias `tapcraft`) · Cocos Creator 4.0.0-beta.1
 (engine profile `8ec328`)
 
 ## Development
