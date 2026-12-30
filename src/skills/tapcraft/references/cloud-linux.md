@@ -24,7 +24,10 @@ npx tapcraft pack all --no-cdn     # drop --no-cdn once remote/ is uploaded
 |---|---|
 | `needs an X display on Linux` | `xvfb` is not installed |
 | `texture compression did not run` (check) | no Linux `astcenc` in the Cocos CLI: `docs/linux.md` says which one and where |
-| `left an incomplete pack` | Cocos stopped partway: read the first error above it in the log |
+| `Cocos was killed` | usually out of memory: run fewer builds at once, or use a larger machine |
+| `left an incomplete pack` | Cocos stopped partway: read the errors above it in the log |
+| `could not import N assets` | the named assets need a macOS or Windows converter: replace `.fbx` with `.glb`, or build on a Mac |
+| `not a finished tapcraft build` (pack) | the last build failed: fix it and build again |
 | `zip failed` | `zip` is not installed |
 | errors for `default_skybox.hdr`, `primitives.fbx` on the first import | expected on Linux; ignore them when the game uses neither |
 
