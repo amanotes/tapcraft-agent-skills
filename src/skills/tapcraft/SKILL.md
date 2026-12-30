@@ -33,6 +33,7 @@ TapCraft runs many games inside one shared Cocos engine, so a normal Cocos solut
 
 **Build and verify** ([dev-loop.md](references/dev-loop.md), [performance.md](references/performance.md))
 - `npx tapcraft build ios|android|all` (runs `tsc` first), then `npx tapcraft check`: fix every error, review every warning.
+- On Linux (cloud, CI) or a Mac without Xcode, read [cloud-linux.md](references/cloud-linux.md) first: packs need no Xcode and no Android SDK.
 - Test with `createTestHost` (`tapcraft/testing`), `npx tapcraft serve` → `/simulator`, then the internal app: airplane mode, background/resume, ads, rotation, exit/relaunch, remote failure, frame time, memory.
 - Budgets: pack 8 MB (hard 15 MB), first frame 1.5 s, playable 3 s offline, p95 frame 17 ms, peak memory 300 MB on low-tier devices.
 

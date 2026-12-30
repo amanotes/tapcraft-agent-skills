@@ -10,7 +10,7 @@ npx tapcraft build android
 npx tapcraft build all
 ```
 
-The kit first runs `tsc -p tsconfig.json --noEmit` (the Cocos CLI's own type check checks nothing), so a type error fails the build. It then applies the engine profile, release settings, `md5Cache`, texture presets, the orientations from `game.json`, and the native application hook. Output is `build/<platform>-hub/data/`.
+The kit first runs `tsc -p tsconfig.json --noEmit` (the Cocos CLI's own type check checks nothing), so a type error fails the build. It then applies the engine profile, release settings, `md5Cache`, texture presets, the orientations from `game.json`, and the native application hook. Output is `build/<platform>-hub/data/`. On Linux or without Xcode: [cloud-linux.md](cloud-linux.md).
 
 ## Check
 
@@ -39,7 +39,7 @@ npx tapcraft serve
 
 The server exposes a dev URL and `dev.json` shaped like the CDN. In the internal TapCraft app, set Dev content server to the printed URL. Rebuild and restart the server after content changes.
 
-`GET /simulator` runs the Cocos **Web Mobile** build (`build/web-mobile`, from Creator: Project → Build → Web Mobile) in iPhone, Android phone, and iPad frames on the preview mock host: safe-area overlay, home/back/return buttons, lifecycle status, an initial-orientation selector (reloads the game), and a **rotate** button that rotates the running game live. `tc.screen.setOrientation` rotates the simulated frame too. Add `?tapcraftDebug=1` to a preview URL (or set `tc.debug = true`) for kit logs.
+`GET /simulator` runs the Cocos **Web Mobile** build (`build/web-mobile`, from Creator: Project → Build → Web Mobile; without Creator, with the CLI, see [cloud-linux.md](cloud-linux.md)) in iPhone, Android phone, and iPad frames on the preview mock host: safe-area overlay, home/back/return buttons, lifecycle status, an initial-orientation selector (reloads the game), and a **rotate** button that rotates the running game live. `tc.screen.setOrientation` rotates the simulated frame too. Add `?tapcraftDebug=1` to a preview URL (or set `tc.debug = true`) for kit logs.
 
 ## Tests without the app
 
