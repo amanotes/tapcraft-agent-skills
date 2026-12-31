@@ -62,6 +62,9 @@ const bannerUrl = tc.content.url('assets/banner.json');
 - Each `ok` load takes one reference (so does `asset` when given a bundle name). Pair each with one `release`, after destroying the nodes that use it.
 - `prefetch` downloads without decoding; off Wi-Fi it returns `UNAVAILABLE` unless `anyNetwork`.
 - Free game pools in `tc.lifecycle.onMemoryWarning`; the kit then trims idle bundles.
+- `loaded.value` is the engine's `AssetManager.Bundle`: use its `loadDir`, `preloadDir`, `preloadScene`, `loadScene` (then `director.runScene`) and `get` for what `asset` does not cover. Release through `tc.content.release`, never `removeBundle`.
+- A loose image or audio file has no kit loader: `assetManager.loadRemote(tc.content.url('assets/x.png'), cb)` (pass `{ ext: '.png' }` when the URL has no extension). It gives raw types only (`ImageAsset`, `AudioClip`), has none of the kit's retries, and you `addRef`/`decRef` it. `tapcraft check` warns; that warning is expected.
+- The kit retries itself and sets `assetManager.downloader.maxRetryCount = 0`. Downloader settings are global and change the kit's loads too: leave them, and steer with `priority`, `prefetch` and `onProgress`.
 - Remote content needs a local placeholder, visible retry and a way back to local play. A missing skin or song never blocks the menu.
 
 ## Disk cache [4.0 src]
@@ -69,7 +72,7 @@ const bannerUrl = tc.content.url('assets/banner.json');
 - Every remote file is stored under `<writablePath>/gamecaches/<bundle>/…` (one folder per game; survives restarts and pack updates). Lookup: pack → cache → download. A cached bundle loads in airplane mode.
 - The cache is keyed by URL, never revalidated, has no size limit and is always on. A changed file needs a new URL (`md5Cache` gives it one); never change a published file in place.
 - `release` frees memory, not disk. The OS or app can clear the cache, so always handle `load` failure.
-- Never clear the cache, and never cache bytes yourself (`loadRemote`, `tc.storage`, `localStorage`).
+- Never clear the cache, and never keep your own copy of downloaded files (`tc.storage`, `localStorage`).
 
 ## Designing songs and levels
 

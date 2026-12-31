@@ -17,7 +17,7 @@ TapCraft runs many games inside one shared Cocos engine, so a normal Cocos solut
 ## Rules
 
 **Content** ([content-assets.md](references/content-assets.md))
-- Load only through `tc.content`; never `assetManager.loadBundle`/`loadRemote` or a custom loader.
+- Load bundles only through `tc.content`; never `assetManager.loadBundle` or a custom loader. `assetManager.loadRemote` is only for a [loose file](references/content-assets.md#loader) from `tc.content.url`.
 - Every asset is in a bundle. Boot, menu, first gameplay and anything needed offline stay local; later content goes in remote bundles, which hold assets, never scripts.
 - JSON in `files/data/` via `tc.content.json`; raw files in `files/assets/` via `tc.content.url`. No hard-coded CDN, version or path.
 

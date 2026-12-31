@@ -27,7 +27,7 @@ A game cannot add native code or enable an engine module absent from the profile
 | Do not use | Use instead |
 |---|---|
 | `game.end`, `director.end`, `game.restart`, `sys.close`, quit UI | `tc.lifecycle.exit()` |
-| `assetManager.loadBundle`/`loadRemote`, custom loaders, `native.AssetsManager`/`jsb.AssetsManager` | `tc.content` |
+| `assetManager.loadBundle`, `loadRemote` (except a [loose file](content-assets.md#loader)), custom loaders, `native.AssetsManager`/`jsb.AssetsManager` | `tc.content` |
 | `assetManager.cacheManager.clearCache()`/`clearLRU()`, deleting `gamecaches` | nothing: the app owns the cache |
 | `setSearchPaths`, `setWritablePath`, absolute paths | app sandbox and kit APIs |
 | `native.reflection`, `native.bridge`, `jsb.*`, `native/engine` edits | `tc` |

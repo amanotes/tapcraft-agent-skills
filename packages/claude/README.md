@@ -35,7 +35,7 @@ Check for updates with `/tapcraft:check-updates`, then
 
 ## Compatibility
 
-Plugin 2.0.0 · `com.amanotes.tapcraft-kit` 2.1.0 (dependency alias `tapcraft`) · Cocos Creator 4.0.0-beta.1
+Plugin 2.1.0 · `com.amanotes.tapcraft-kit` 2.1.0 (dependency alias `tapcraft`) · Cocos Creator 4.0.0-beta.1
 (engine profile `8ec328`)
 
 ## Development

@@ -56,6 +56,12 @@ host.sent;                             // messages the game sent: { method, args
 host.dispose();
 ```
 
+## Profile and find leaks
+
+- On a device (internal TapCraft app, iOS and Android): 10 quick taps on the **Profile** title → **Show FPS overlay** (FPS and RAM). Store builds have no developer menu.
+- Draw calls: `profiler.showStats()` from `cc`; remove it before release.
+- Leaks: enter and leave the same content several times and compare overlay RAM and `assetManager.assets.count` after each round; a steady rise is a retained asset ([releasing memory](cocos-creator/asset-bundles.md#releasing-memory)). For retained JS objects, compare heap snapshots of the Web Mobile build in Chrome DevTools.
+
 ## Device checklist
 
 - [ ] Airplane mode reaches menu and first gameplay.
