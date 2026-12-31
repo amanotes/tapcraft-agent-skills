@@ -8,7 +8,7 @@ Run from the game root. The CLI comes from the project's `tapcraft` dependency.
 npx tapcraft build ios|android|all
 ```
 
-The kit type-checks first (`tsc`; the Cocos CLI's own type check checks nothing), then applies the engine profile, release settings, `md5Cache`, texture presets, orientations and the native template. Output is `build/<platform>-hub/data/`. No native tools are needed; kit version and Linux: [build-machine.md](build-machine.md).
+The kit type-checks first (`tsc`; the Cocos CLI's own type check checks nothing), then applies the engine profile, release settings, `md5Cache`, texture presets, orientations and the native template. Output is `build/<platform>-hub/data/`. No Xcode, Android SDK, NDK or Java is needed; machine setup, kit version and Linux: [build-machine.md](build-machine.md).
 
 ## Check
 

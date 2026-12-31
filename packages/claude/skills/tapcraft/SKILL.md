@@ -29,7 +29,7 @@ TapCraft runs many games inside one shared Cocos engine, so a normal Cocos solut
 
 **Build and verify** ([dev-loop.md](references/dev-loop.md), [performance.md](references/performance.md): budgets)
 - `npx tapcraft build ios|android|all`, then `npx tapcraft check`: fix every error, review every warning.
-- "Set up my machine", `cocos: command not found`, a first build on a machine, or a build asking for Xcode or an Android SDK: [build-machine.md](references/build-machine.md). Game work needs no native tools (kit 2.3.0+).
+- "Set up my machine", `cocos: command not found`, a first build on a machine, or a build asking for Xcode or an Android SDK: [build-machine.md](references/build-machine.md). Game work needs no Xcode, Android SDK, NDK or Java (kit 2.3.0+).
 - Test with `createTestHost`, `npx tapcraft serve` → `/simulator`, then the internal app.
 
 **Publish** ([publishing.md](references/publishing.md))
