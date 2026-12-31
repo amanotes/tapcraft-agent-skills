@@ -4,75 +4,73 @@
 
 | Contract | Baseline |
 |---|---|
-| Kit | `com.amanotes.tapcraft-kit` 2.1.0 (protocol 2), dependency alias `"tapcraft": "npm:com.amanotes.tapcraft-kit@^2.1.0"` |
-| Engine | Cocos Creator 4.0.0-beta.1 |
-| Engine profile | `8ec328` |
-| Orientation | `game.json` `orientation` (initial) and `orientations` (allowed); design for 9:16 through 9:21 and, when landscape is allowed, the same ratios turned |
-| App | runtime rotation (`tc.screen.setOrientation`) needs TapCraft app 0.0.3 or newer |
+| Kit | `com.amanotes.tapcraft-kit` 2.1.0 (protocol 2) |
+| Engine | Cocos Creator 4.0.0-beta.1, profile `8ec328` |
+| Screens | 9:16 to 9:21, and the same ratios turned when landscape is allowed |
+| App | `tc.screen.setOrientation` needs TapCraft app 0.0.3+ |
 | Start scene | `db://assets/boot/boot.scene` unless `game.json.startScene` overrides |
 | Graphics | iOS Metal; Android GLES3/GLES2, arm64 |
 
-`tapcraft build` owns the type check, engine modules, `md5Cache`, texture presets, release/debug settings, source maps, orientation, and the native application template. A game cannot add native code or enable a module absent from the profile.
+A game cannot add native code or enable an engine module absent from the profile.
 
 ## API rules
 
-- Import only from `'tapcraft'` (`tc`, the enums, the interfaces) and, in tests, `'tapcraft/testing'`. Never import `tapcraft/dist/…`, a copied `./hub/…` runtime, or kit internals.
-- No public init, no `firstFrameReady`, no flush: the kit does them. `tc` is usable right after import.
-- Async calls return `Result<T>` (`{ ok, value, error }`) and never reject; nothing throws. Read `value` only when `ok`; on failure branch on `error.code` (`ErrorCode`), log `error.message`.
-- Enums are const objects with the wire strings as values (`Orientation.Landscape === 'landscape'`). Members can be added within 2.x: every `switch` needs a `default` branch, and `if` chains must treat an unknown value safely.
-- State is a `Signal<T>`: `.value` now, `.watch(cb)` calls `cb` at once and on every change and returns an unsubscribe function.
-- Optional services expose `.available` (never null): capabilities, `tc.ads`, `tc.storage`, `tc.system`. Calls on an unavailable one do nothing or return `UNAVAILABLE`.
+- Import only from `'tapcraft'` and, in tests, `'tapcraft/testing'`; never `tapcraft/dist/…` or kit internals.
+- No init, first-frame call or flush: the kit does them. `tc` is usable right after import.
+- Async calls return `Result<T>` and never reject; nothing throws. `{ ok: true, value, error: null }` or `{ ok: false, value: null, error: { code, message } }`; branch on `error.code` (`ErrorCode`), `message` is for logs.
+- Enums are const objects whose values are the wire strings (`Orientation.Landscape === 'landscape'`). Members can be added in any 2.x: every `switch` needs a `default`, and `if` chains must treat unknown values safely.
+- State is a `Signal<T>`: `.value` now; `.watch(cb)` calls `cb` at once and on every change. `onX(cb)` events do not fire on subscribe. Both return an unsubscribe: call it in `onDestroy`.
+- Optional services and capabilities have `.available` (never null); calls on an unavailable one do nothing or return `UNAVAILABLE`.
 
 ## Forbidden APIs
 
 | Do not use | Use instead |
 |---|---|
 | `game.end`, `director.end`, `game.restart`, `sys.close`, quit UI | `tc.lifecycle.exit()` |
-| `assetManager.loadBundle`, `assetManager.loadRemote`, custom remote loaders, `jsb.AssetsManager` | `tc.content` |
+| `assetManager.loadBundle`, `loadRemote` (except a [loose file](content-assets.md#loader)), custom loaders, `native.AssetsManager`/`jsb.AssetsManager` | `tc.content` |
+| `assetManager.cacheManager.clearCache()`/`clearLRU()`, deleting `gamecaches` | nothing: the app owns the cache |
 | `setSearchPaths`, `setWritablePath`, absolute paths | app sandbox and kit APIs |
-| `native.reflection`, `native.bridge`, `jsb.reflection` | `tc` |
-| native libraries or third-party ads/analytics/payment SDKs | request a platform capability |
+| `native.reflection`, `native.bridge`, `jsb.*`, `native/engine` edits | `tc` |
+| native libraries, third-party ads/analytics/payment SDKs | request a platform capability |
 | `eval`, `new Function`, downloaded code, scripts in remote bundles | all code in the pack |
-| `localStorage.clear()`, game data in raw `localStorage` | `tc.storage`, `tc.storage.clear()` |
-| Cocos screen orientation APIs, editing the build orientation | `game.json` `orientations` and `tc.screen.setOrientation` |
-| deep imports, `./hub/…`, `Tapcraft.*`, `platform.*` | `import { tc } from 'tapcraft'` |
+| `localStorage.clear()`, game data in raw `localStorage` | `tc.storage` |
+| Cocos orientation APIs, editing the build orientation, native audio session setup | `game.json` `orientations`, `tc.screen.setOrientation` |
+| `./hub/…`, `Tapcraft.*`, `platform.*` | `import { tc } from 'tapcraft'` |
 
 ## Lifecycle
 
-Every launch is a cold launch. Keep module initialization cheap and do not touch the engine at module scope.
+Every launch is cold. Keep module initialization cheap; do not touch the engine at module scope.
 
-1. Draw the small local loading scene. The kit tells the app when its first frame has drawn.
-2. Optionally call `tc.lifecycle.hidePlatformLoading()` once your own loading UI shows; otherwise `tc.ready()` hides the app's loading screen.
-3. Read storage and load local core/menu.
-4. Call `tc.ready()` once, only when the menu accepts input. `tc.lifecycle.state` goes from `Loading` to `Running`.
+1. Draw the small local loading scene (the kit reports the first frame).
+2. Optionally `tc.lifecycle.hidePlatformLoading()` once your loading UI shows; otherwise `tc.ready()` hides the app's loading screen.
+3. Read storage, load local core/menu.
+4. Call `tc.ready()` once, when the menu accepts input (`state`: `Loading` → `Running`).
 
-`tc.lifecycle.state` is `Paused` while the app covers the game (menu, background, ad). On every pause reason (`PauseReason.AppMenu`, `Background`, `Ad`, `Exit`, `System`) stop input, gameplay, timers, physics, tweens, and all audio. Resume only from `onResume` (or `state` back to `Running`). `onBeforeUnload` is synchronous and short; do not wait for promises. Storage written inside it is kept: the kit writes storage after the callbacks and flushes its content cache.
+The app covers the game for `PauseReason.AppMenu`, `Background`, `Ad`, `Exit`, `System`: stop input, gameplay, timers, physics, tweens and all audio; resume only from `onResume` (or `state` back to `Running`). `onBeforeUnload` is synchronous and short; storage written in it is kept.
 
-Wrap each level, song, or run in `tc.lifecycle.gameplayStart()` and `gameplayStop()`. Interstitials are skipped while gameplay is open.
+Wrap each level, song or run in `tc.lifecycle.gameplayStart()` / `gameplayStop()`. Interstitials are skipped while gameplay is open.
 
 ## Storage
 
-- Use `tc.storage.get/set/getJson/setJson/has/remove/keys/clear`. Reads and writes are synchronous against a buffer.
-- The kit writes to disk 1 s after the last write, on pause, when the app hides, before unload, and in `tc.lifecycle.exit()`. There is no flush and no schema API.
-- One value is at most 1 MiB and one game at most 5 MiB (UTF-16 code units). `set` / `setJson` return `false` over a limit (or when not stringifiable) and change nothing: handle it. `tc.storage.usage` is a Signal of `{ used, valueMax, totalMax }`.
-- Version your own data: keep a version field inside the stored JSON and migrate on read; production data must remain readable.
-- `keys()` and `clear()` cover this game's keys only (the kit's `__kit/` keys stay hidden). `tc.storage.available` false means memory only (values do not survive the session).
-- Kit 2.0 data carries over (same keys). Kit 1.x data is never read (storage started fresh in kit 2.0); `game.json.legacyKeys` is ignored.
-- No cloud sync is guaranteed. Large levels/replays are content, not storage.
+- `tc.storage.get/set/getJson/setJson/has/remove/keys/clear`, synchronous; the kit writes to disk after writes, on pause, hide, unload and exit.
+- One value at most 1 MiB, one game at most 5 MiB (UTF-16 code units). `set`/`setJson` return `false` over a limit or when not stringifiable and change nothing: handle it. `tc.storage.usage` is a Signal of `{ used, valueMax, totalMax }`.
+- Keep a version field in stored JSON and migrate on read.
+- `keys()` and `clear()` cover this game's keys only. `tc.storage.available` false means memory only.
+- No cloud sync. Large levels and replays are content, not storage.
 
 ## Orientation
 
-- `game.json` `orientation` is the initial orientation (`portrait` or `landscape`); `orientations` lists the allowed ones (default `[orientation]`) and must contain `orientation`. `tapcraft build` allows exactly that list.
-- `await tc.screen.setOrientation(Orientation.Landscape)` settles after the engine resized. Rotation never pauses the game. Landscape is sensor landscape (left or right).
-- Lay out from `tc.screen.orientation.watch(…)` and `tc.system.safeArea.watch(…)`: both fire for rotations the game did not ask for too.
-- More than one orientation means the catalog must serve the game only to app 0.0.3 or newer; confirm with the platform owners before publishing.
+- `game.json` `orientation` is the start orientation; `orientations` lists the allowed ones (default `[orientation]`) and must contain it.
+- `await tc.screen.setOrientation(o)` settles after the resize; rotation never pauses the game. Landscape is left or right. Errors: `INVALID_ARGS` (not in `orientations`), `BUSY` (full-screen ad), `TIMEOUT`, `UNAVAILABLE` (old app); do not branch on them, keep layout bound to the Signals.
+- Lay out from `tc.screen.orientation.watch(…)` and `tc.system.safeArea.watch(…)`, which also fire for rotations the game did not ask for (`tc.screen.onOrientationChange` fires on changes only).
+- A game with more than one orientation must be served only to app 0.0.3+: confirm with the platform owners before publishing.
 
 ## Network and security
 
-- The installed pack must reach menu and first gameplay offline.
-- HTTPS only. Never collect identifiers, contacts, or location.
-- Do not link to external stores or imitate the hub UI.
-- Handle every non-`ok` `Result`, cancellation, and no-fill as normal outcomes. Ad calls have no timeout (they settle when the ad closes); add your own deadline where a flow must not wait.
+- The pack reaches menu and first gameplay offline.
+- HTTPS only, through standard `fetch`, `XMLHttpRequest` or `WebSocket`. Never collect identifiers, contacts or location.
+- No links to external stores; do not imitate the hub UI.
+- Treat every non-`ok` `Result`, cancellation and no-fill as normal.
 
 ## `game.json`
 
@@ -83,13 +81,8 @@ Wrap each level, song, or run in `tc.lifecycle.gameplayStart()` and `gameplaySto
   "orientations": ["portrait", "landscape"],
   "local": ["main", "core"],
   "prefetch": [],
-  "budgets": { "packMB": 8 }
+  "budgets": { "packMB": 15 }
 }
 ```
 
-`id` is the permanent platform slug (`^[a-z0-9][a-z0-9-]{1,39}$`),
-catalog id, storage prefix, and CDN folder. Confirm it before first platform
-creation. Omit `orientations` for a single-orientation game. `local` lists every
-bundle needed by the start scene and offline-first path. `prefetch` is a manifest
-hint/allowlist; it does not start downloads by itself. Game code still calls
-`tc.content.prefetch()` after the menu is ready.
+`id` is the permanent slug (`^[a-z0-9][a-z0-9-]{1,39}$`): catalog id, storage prefix and CDN folder; confirm it before the game is created on the platform. Omit `orientations` for one orientation. `local` lists every bundle needed by the start scene and offline path. `prefetch` is a hint and starts no download: call `tc.content.prefetch()` after the menu is ready.

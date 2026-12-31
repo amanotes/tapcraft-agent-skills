@@ -26,12 +26,16 @@ npx com.amanotes.tapcraft-kit@2 create <slug>          # new game
 npx com.amanotes.tapcraft-kit@2 init && npm install    # existing game
 ```
 
+Developing and publishing a game needs no Xcode, Android SDK, NDK or Java
+(`com.amanotes.tapcraft-kit` 2.3.0 or newer): the TapCraft app is the native
+host.
+
 Check for updates with `/tapcraft:check-updates`, then
 `claude plugin update tapcraft@amanotes` or reinstall from Cursor Settings.
 
 ## Compatibility
 
-Plugin 2.0.0 · `com.amanotes.tapcraft-kit` 2.1.0 (dependency alias `tapcraft`) · Cocos Creator 4.0.0-beta.1
+Plugin 2.1.0 · `com.amanotes.tapcraft-kit` 2.1.0 (dependency alias `tapcraft`) · Cocos Creator 4.0.0-beta.1
 (engine profile `8ec328`)
 
 ## Development

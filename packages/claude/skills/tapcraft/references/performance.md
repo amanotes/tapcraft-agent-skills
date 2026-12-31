@@ -1,49 +1,54 @@
 # Performance budgets
 
-Measure on an iPhone XR/11 or Galaxy A14/Redmi 12 class device through the internal TapCraft app.
+Measure on an iPhone XR/11 or Galaxy A14/Redmi 12 class device in the internal TapCraft app.
 
 | Metric | Target | Hard limit |
 |---|---:|---:|
-| Downloaded pack zip | 8 MB | 15 MB |
-| Pack plus remote | — | 250 MB |
 | Tap to first frame | 1.5 s | 3 s |
 | Tap to playable offline | 3 s | 8 s |
 | Gameplay frame p95 | 17 ms | 33 ms |
-| Peak memory | 300 MB | 450 MB |
+| Peak memory (low-tier) | 300 MB | 450 MB |
 | Memory growth after warm-up | — | 10% |
 | Uncaught errors before ready | 0 | 0 |
 
+## Size limits
+
+Enforced by `tapcraft check`; MB = 1,048,576 bytes.
+
+| Item | Warns above | Errors above |
+|---|---:|---:|
+| Pack zip (kit 2.2.0+; `budgets.packMB` can only tighten) | 15 MB | 20 MB |
+| Pack zip (kit 2.1.x) | 8 MB | 15 MB |
+| One file in the pack (engine excluded) | 2 MB | 30 MB |
+| One remote bundle (aim for 1–5 MB) | 5 MB | 20 MB |
+| One remote file | — | 2 MB |
+| All remote content | — | 250 MB |
+
 ## Startup
 
-- Keep boot under roughly 300 KB: camera, canvas, solid background, logo, progress.
-- Do no heavy work at module scope.
-- Draw first, hide the platform loader, then load local menu/core.
-- Start no remote request on the path to `tc.ready()`.
-- Defer physics, Spine, particles, pools, audio, and large JSON until needed.
+- Boot under about 300 KB: camera, canvas, background, logo, progress.
+- No heavy work at module scope; no remote request on the path to `tc.ready()`.
+- Defer physics, Spine, particles, pools, audio and large JSON until needed.
 
 ## Pack and GPU memory
 
-- Move content not needed during the first 30 seconds to remote bundles.
-- Use real atlases; native dynamic atlas is not a reliable substitute.
-- Texture memory is dimensions × format, not compressed source size. A 2048² RGBA texture is 16 MB.
-- Apply `hub-art`/`hub-ui` presets; keep atlases at 2048 or less.
-- Use compressed mono SFX and compressed/remote music; avoid large WAV files.
-- Subset fonts and avoid packaging an entire CJK font unless required.
+- Content not needed in the first 30 seconds goes in remote bundles.
+- Use real atlases (2048 or less, `hub-art`/`hub-ui`); native dynamic atlas is off.
+- Texture memory is dimensions × format, not file size: 2048² RGBA is 16 MB.
+- Compressed mono SFX and compressed/remote music; no large WAV.
+- Subset fonts; avoid a whole CJK font.
 
 ## Frame time
 
-- Target fewer than 50 draw calls for typical 2D gameplay.
-- Pool frequently spawned nodes.
-- Do not allocate arrays, closures, strings, or vectors every frame.
-- Avoid changing Labels every frame; use suitable cache/BMFont for counters.
-- Prefetch during safe time, but decode/instantiate only at a transition.
-- Spread heavy setup across frames with an explicit time budget.
-- Set 60 fps for gameplay and optionally 30 fps for static screens.
+- Under 50 draw calls for typical 2D gameplay; pool spawned nodes.
+- No per-frame allocation of arrays, closures, strings or vectors.
+- No per-frame Label changes; use CHAR cache or BMFont for counters.
+- Prefetch in safe time, decode/instantiate at transitions, spread heavy setup across frames.
+- 60 fps for gameplay, optionally 30 for static screens.
 
 ## Memory
 
-- Destroy nodes and clear game references before releasing their bundle.
-- Release idle music, level, world, and shop bundles.
-- Free pools in `tc.lifecycle.onMemoryWarning`; the kit trims idle bundles after the callbacks.
-- Avoid global maps that retain assets or prefabs indefinitely.
-- Measure after warm-up across repeated level transitions, not only once after launch.
+- Destroy nodes and references, then release idle bundles (music, level, world, shop).
+- Free pools in `tc.lifecycle.onMemoryWarning`.
+- No global maps that retain assets or prefabs.
+- Measure across repeated level transitions, not only after launch.
