@@ -20,7 +20,7 @@ Ask before installing anything. Follow the README of [github.com/cocos/cocos-cli
 - CLI tag `0.2.0-beta.1`; engine `4.0.0-beta.1`.
 - Node 22 (tested 22.17.0) runs the CLI. `cocos` takes the first `node` on PATH: if the developer's default is another major, wrap `cocos` to call Node 22.
 - The npm package `cocos-cli` is something else.
-- The official setup needs git, Python and a C++ compiler. On macOS the Command Line Tools provide them (`xcode-select --install`); full Xcode is not needed, although the README lists it.
+- The official setup needs git, Python and a C++ compiler. On macOS the Command Line Tools provide them; full Xcode is not needed, although the README lists it. Check with `xcode-select -p` first: a path means they are there, so install nothing; only on an error run `xcode-select --install` (no Apple ID needed).
 
 ### Prove it
 
