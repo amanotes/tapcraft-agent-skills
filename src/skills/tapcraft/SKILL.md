@@ -11,7 +11,7 @@ TapCraft runs many games inside one shared Cocos engine, so a normal Cocos solut
 
 1. Run `node <skill-directory>/scripts/check-updates.mjs` (read-only; work offline if it cannot reach GitHub or npm).
 2. Read `package.json`, `game.json` and the current build. A game importing `./hub/…`, `Tapcraft` or `platform` is on kit 2.0 or 1.x: read [migration.md](references/migration.md) before changing code.
-3. Baseline: `com.amanotes.tapcraft-kit` **2.1.0** or newer 2.x as `"tapcraft": "npm:com.amanotes.tapcraft-kit@^2.1.0"` in `dependencies`; Cocos Creator **4.0.0-beta.1**, engine profile **8ec328**; protocol 2. Ask before changing an existing dependency.
+3. Baseline: `com.amanotes.tapcraft-kit` as `"tapcraft"` in `dependencies`: new projects `npm:com.amanotes.tapcraft-kit@^2.3.0`, existing games **2.1.0** or newer 2.x; Cocos engine **4.0.0-beta.1**, engine profile **8ec328**; protocol 2. Ask before changing an existing dependency.
 4. Read only the references the task needs.
 
 ## Rules
@@ -29,7 +29,7 @@ TapCraft runs many games inside one shared Cocos engine, so a normal Cocos solut
 
 **Build and verify** ([dev-loop.md](references/dev-loop.md), [performance.md](references/performance.md): budgets)
 - `npx tapcraft build ios|android|all`, then `npx tapcraft check`: fix every error, review every warning.
-- Game work needs no Xcode, Android SDK, NDK or Java (kit 2.3.0+). If a build asks for them, or before a first build on a machine: [build-machine.md](references/build-machine.md).
+- "Set up my machine", `cocos: command not found`, a first build on a machine, or a build asking for Xcode or an Android SDK: [build-machine.md](references/build-machine.md). Game work needs no Xcode, Android SDK, NDK or Java (kit 2.3.0+).
 - Test with `createTestHost`, `npx tapcraft serve` → `/simulator`, then the internal app.
 
 **Publish** ([publishing.md](references/publishing.md))

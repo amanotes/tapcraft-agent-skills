@@ -8,7 +8,7 @@ Run from the game root. The CLI comes from the project's `tapcraft` dependency.
 npx tapcraft build ios|android|all
 ```
 
-The kit type-checks first (`tsc`; the Cocos CLI's own type check checks nothing), then applies the engine profile, release settings, `md5Cache`, texture presets, orientations and the native template. Output is `build/<platform>-hub/data/`. No native tools are needed; kit version and Linux: [build-machine.md](build-machine.md).
+The kit type-checks first (`tsc`; the Cocos CLI's own type check checks nothing), then applies the engine profile, release settings, `md5Cache`, texture presets, orientations and the native template. Output is `build/<platform>-hub/data/`. No Xcode, Android SDK, NDK or Java is needed; machine setup, kit version and Linux: [build-machine.md](build-machine.md).
 
 ## Check
 
@@ -34,7 +34,7 @@ npx tapcraft serve
 
 In the internal TapCraft app, set Dev content server to the printed URL. Rebuild and restart the server after content changes.
 
-`/simulator` runs the **Web Mobile** build (`build/web-mobile`; Creator: Project → Build → Web Mobile, or without Creator see [build-machine.md](build-machine.md)) in phone and iPad frames on the mock host, with safe-area overlay, home/back/return, lifecycle status and live rotation. Kit logs: `?tapcraftDebug=1` or `tc.debug = true`.
+`/simulator` runs the **Web Mobile** build (`build/web-mobile`; command: [build-machine.md](build-machine.md#linux-cloud-ci)) in phone and iPad frames on the mock host, with safe-area overlay, home/back/return, lifecycle status and live rotation. Kit logs: `?tapcraftDebug=1` or `tc.debug = true`.
 
 ## Tests without the app
 
