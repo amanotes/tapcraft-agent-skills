@@ -29,7 +29,7 @@ TapCraft runs many games inside one shared Cocos engine, so a normal Cocos solut
 
 **Build and verify** ([dev-loop.md](references/dev-loop.md), [performance.md](references/performance.md): budgets)
 - `npx tapcraft build ios|android|all`, then `npx tapcraft check`: fix every error, review every warning.
-- Packs need no Xcode, Android SDK, NDK or Java. On Linux or a Mac without Xcode, read [build-machine.md](references/build-machine.md) before building.
+- Game work needs no Xcode, Android SDK, NDK or Java (kit 2.3.0+). If a build asks for them, or before a first build on a machine: [build-machine.md](references/build-machine.md).
 - Test with `createTestHost`, `npx tapcraft serve` → `/simulator`, then the internal app.
 
 **Publish** ([publishing.md](references/publishing.md))

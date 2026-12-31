@@ -1,32 +1,33 @@
 # Build machine
 
-A pack is `build/<platform>-hub/data`: scripts, assets and settings. The app owns the engine and the native project, so **building packs needs no Xcode, Android SDK, NDK or Java**. Do not install them, and never fake `xcodebuild`, to get a pack. (Building the TapCraft app itself does need them; a game task never does.)
+A pack is `build/<platform>-hub/data`: scripts, assets and settings. The TapCraft app is the native host, so developing and publishing a game needs **no Xcode, Command Line Tools, Android SDK, NDK or Java**, and nobody builds a native app. Never install them or fake `xcodebuild` for a game task.
 
 Needed: Node, Cocos Creator 4.0.0-beta.1 with `cocos` on PATH, and `zip`.
 
 ## Kit version
 
-Linux builds and `--no-native` need kit **2.3.0** or newer: the installed kit has them when `node_modules/tapcraft/docs/linux.md` exists. On an older kit, an iOS pack needs a Mac with Xcode. Say so, and ask before updating the dependency.
+This takes kit **2.3.0** or newer. Check `node_modules/tapcraft/package.json` `version`. On an older kit (it may fail on `build ios` without Xcode, or open Apple's installer), upgrade the kit instead of installing anything: ask before changing the dependency, then
 
-## Command by machine
+```bash
+npm install tapcraft@npm:com.amanotes.tapcraft-kit@^2.3.0
+npx tapcraft init
+```
 
-| Machine | Build |
-|---|---|
-| Mac with Xcode | `npx tapcraft build all` |
-| Mac without Xcode | `npx tapcraft build ios --no-native`, then `npx tapcraft build android` |
-| Linux (cloud, CI) | set up as `node_modules/tapcraft/docs/linux.md` says, then `npx tapcraft build all` |
+## Build
 
-Then `npx tapcraft check` and `npx tapcraft pack all` (add `--no-cdn` while `remote/` is not uploaded).
+macOS and Linux, same commands, no flags:
 
-On a Mac without Xcode, plain `build ios` fails and `build all` stops at iOS. Android needs no flag.
-
-**Installer prompt:** on a Mac without the Command Line Tools, `build ios --no-native` can still make Cocos run `xcode-select --install`, which opens Apple's installer. The pack does not need the tools: warn the user before the build and have them dismiss the prompt.
+```bash
+npx tapcraft build all       # or ios, android
+npx tapcraft check
+npx tapcraft pack all        # --no-cdn while remote/ is not uploaded
+```
 
 A nonzero exit is a failed build: fix it and rebuild; never pack, copy or publish what it left.
 
-## Linux
+## Linux (cloud, CI)
 
-`build` leaves out the Xcode project, starts `xvfb-run` and raises the Node heap itself: do not wrap or patch `cocos`.
+Set the machine up as `node_modules/tapcraft/docs/linux.md` says. `build` starts `xvfb-run` and raises the Node heap itself: do not wrap or patch `cocos`.
 
 - Texture presets: only `hub-art` and `hub-ui`. Models as `.glb`; no `.fbx`, no `.hdr` skybox.
 - Build one platform at a time per project folder (Cocos locks the project); for parallel builds, one copy per platform.
