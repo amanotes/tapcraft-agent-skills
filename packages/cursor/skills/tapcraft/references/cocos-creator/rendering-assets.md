@@ -1,14 +1,12 @@
 # Textures, atlases, fonts, Spine, materials, shaders, physics
 
-Source: manual `asset/{image,texture,sprite-frame,atlas,auto-atlas,compress-texture,font,label-atlas,spine,dragonbones,tiledmap,prefab,scene,meta,model/*,render-texture}`, `material-system/*`, `shader/*`, `render-pipeline/*`, `physics/*`, `physics-2d/*`, `advanced-topics/dynamic-atlas`.
-
-> **TapCraft:** use the kit's texture presets `hub-art` / `hub-ui` and atlases of 2048 px or less; engine modules (Spine version, physics backend) are fixed by the engine profile, so check it before relying on one. Full manual: <https://docs.cocos.com/creator/4.0/manual/en/asset/index.html>.
+Use the kit presets `hub-art` / `hub-ui`; the engine profile fixes the Spine version and physics backends. **[4.0 src]** = checked in the engine.
 
 ## Images, textures, sprite frames
 - An image imports as `ImageAsset` with sub-assets `texture` (Texture2D) and `spriteFrame` (SpriteFrame, when type = sprite-frame). Load by sub-path + type (`img/spriteFrame`). Runtime: `SpriteFrame.createWithImage(imageAsset)` or `tex.image = img; sf.texture = tex`.
 - Import options: `type` (raw / texture / normal map / sprite-frame / texture cube), **Fix Alpha Transparency Artifacts** (bleeds edge colour into transparent pixels; turn on for alpha sprites to kill dark halos), mipmaps, filter (Nearest for pixel art), wrap (sprite-frame forces clamp). WebGL1 NPOT textures cannot repeat.
 - SpriteFrame: `packable` (atlas eligibility), trim (Auto/Custom/None), 9-slice borders. Animations with baked offsets: trim off + Sprite `sizeMode = RAW`.
-- `.meta` holds uuid + import settings; commit it with the asset; moving files outside the editor must move the `.meta` too (else new uuid → broken references). `library/` is a rebuildable import cache.
+- `.meta` holds uuid + import settings; moving a file outside the editor must move its `.meta` too (else broken references).
 
 ## Atlases
 - **Auto Atlas** (`.pac`): packs every SpriteFrame in its folder at **build** time (MaxRects, max 2048 etc., padding, extrude/"Padding Bleed", POT/square, compress texture). Editor/preview still use loose files. Group by screen/usage so a screen draws from 1–2 textures. See [asset-bundles](asset-bundles.md) for the bundle size trap.

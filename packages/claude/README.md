@@ -26,6 +26,9 @@ npx com.amanotes.tapcraft-kit@2 create <slug>          # new game
 npx com.amanotes.tapcraft-kit@2 init && npm install    # existing game
 ```
 
+Building packs needs no Xcode, Android SDK, NDK or Java; Linux and a Mac
+without Xcode need kit 2.3.0 or newer.
+
 Check for updates with `/tapcraft:check-updates`, then
 `claude plugin update tapcraft@amanotes` or reinstall from Cursor Settings.
 
