@@ -6,7 +6,7 @@ The pack is small and offline-first; later content streams from immutable remote
 
 ```text
 game.json
-package.json                 "tapcraft": "npm:com.amanotes.tapcraft-kit@^2.1.0"
+package.json                 "tapcraft": "npm:com.amanotes.tapcraft-kit@^2.3.0"
 tsconfig.json                `tapcraft build` type-checks with it
 assets/boot/                 start scene, tiny loading UI
 assets/scripts/              all game scripts (no kit copy)
@@ -18,7 +18,7 @@ files/assets/                raw files loaded by URL
 settings/cocos.config.json
 ```
 
-New project: `npx com.amanotes.tapcraft-kit@^2.1.0 create <slug>`. Existing: `npx com.amanotes.tapcraft-kit@^2.1.0 init`, then `npm install`. Re-run `init` after a kit update so kit-owned templates match.
+New project: `npx com.amanotes.tapcraft-kit@^2.3.0 create <slug>`. Existing: `npx com.amanotes.tapcraft-kit@^2.3.0 init`, then `npm install`. Re-run `init` after a kit update so kit-owned templates match.
 
 ## Local or remote
 

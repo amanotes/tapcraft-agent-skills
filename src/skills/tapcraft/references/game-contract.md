@@ -4,7 +4,7 @@
 
 | Contract | Baseline |
 |---|---|
-| Kit | `com.amanotes.tapcraft-kit` 2.1.0 (protocol 2) |
+| Kit | `com.amanotes.tapcraft-kit` 2.3.0 verified, 2.1.0 minimum (protocol 2) |
 | Engine | Cocos Creator 4.0.0-beta.1, profile `8ec328` |
 | Screens | 9:16 to 9:21, and the same ratios turned when landscape is allowed |
 | App | `tc.screen.setOrientation` needs TapCraft app 0.0.3+ |

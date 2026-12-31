@@ -4,7 +4,7 @@ Kit 2.1 is a clean break: the runtime is the npm package (alias `tapcraft`), no 
 
 ## Steps
 
-1. Ask before changing the dependency, then `npx com.amanotes.tapcraft-kit@^2.1.0 init` and `npm install`.
+1. Ask before changing the dependency, then `npx com.amanotes.tapcraft-kit@^2.3.0 init` and `npm install`.
 2. Delete `assets/scripts/hub/` with its `.meta` files.
 3. Apply the renames until `npx tapcraft build` and `npx tapcraft check` pass.
 4. In `game.json` keep `"orientation"`; add `"orientations"` only if the game rotates.

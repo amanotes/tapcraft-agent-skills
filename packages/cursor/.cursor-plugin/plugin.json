@@ -1,6 +1,6 @@
 {
   "name": "tapcraft",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Develop, port, optimize, test, and publish Cocos Creator games for the TapCraft platform.",
   "author": {
     "name": "Amanotes TapCraft team"

@@ -16,6 +16,7 @@ claude plugin install tapcraft@amanotes
 `https://github.com/amanotes/tapcraft-agent-skills`.
 
 Then enable the `tapcraft` MCP, sign in, and ask the agent to run `whoami`.
+On a new machine, ask the agent to set it up for TapCraft.
 
 ## Usage
 
@@ -35,7 +36,7 @@ Check for updates with `/tapcraft:check-updates`, then
 
 ## Compatibility
 
-Plugin 2.1.0 · `com.amanotes.tapcraft-kit` 2.1.0 (dependency alias `tapcraft`) · Cocos Creator 4.0.0-beta.1
+Plugin 2.2.0 · `com.amanotes.tapcraft-kit` 2.3.0 (dependency alias `tapcraft`) · Cocos engine 4.0.0-beta.1
 (engine profile `8ec328`)
 
 ## Development

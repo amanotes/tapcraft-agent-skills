@@ -34,7 +34,7 @@ npx tapcraft serve
 
 In the internal TapCraft app, set Dev content server to the printed URL. Rebuild and restart the server after content changes.
 
-`/simulator` runs the **Web Mobile** build (`build/web-mobile`; Creator: Project → Build → Web Mobile, or without Creator see [build-machine.md](build-machine.md)) in phone and iPad frames on the mock host, with safe-area overlay, home/back/return, lifecycle status and live rotation. Kit logs: `?tapcraftDebug=1` or `tc.debug = true`.
+`/simulator` runs the **Web Mobile** build (`build/web-mobile`; command: [build-machine.md](build-machine.md#linux-cloud-ci)) in phone and iPad frames on the mock host, with safe-area overlay, home/back/return, lifecycle status and live rotation. Kit logs: `?tapcraftDebug=1` or `tc.debug = true`.
 
 ## Tests without the app
 
